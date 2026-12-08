@@ -1,7 +1,7 @@
 /*! enhance.js: MedLeaf Delivery, ENHANCE-ONLY layer.
  * Interaction, motion and responsiveness only. Every word, image, link and heading stays as the live page has
  * it; this file only adds small UI labels (Prev/Next, Read more, Copied ✓, day tabs, Close, the city search and
- * the deal countdown) and behaviour. Styles: styles/overrides.css (all scoped under html.ml-fx, which this
+ * the deal countdown, the hero video's pause button) and behaviour. Styles: styles/overrides.css (all scoped under html.ml-fx, which this
  * file sets, so with JS off or ?fx=off the page is the untouched static copy). Needs site.js (window.ML). */
 (function () {
   'use strict';
@@ -18,6 +18,8 @@
   }
   function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   var SVG = {
+    pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg>',
     left: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>',
     right: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>',
     search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
@@ -102,6 +104,32 @@
   }
 
   // ------------------------------------------------------------------------------------- hero
+  // ------------------------------------------------------------------------- hero video: pause / play
+  // The live background video loops with no way to stop it. Moving content that starts on its own and runs past
+  // 5 s needs a pause control (WCAG 2.2.2): one 44 px button at the hero's top right (overrides.css says why), after
+  // the hero's content in the tab order, shown only while the video plays (site.js). The choice holds for the visit.
+  function heroVideoButton() {
+    if (!hero || !$('template[data-ml-hero-video]', hero)) return;
+    var btn = el('button', 'ml-ui ml-vid-btn');
+    btn.type = 'button';
+    btn.hidden = true;
+    hero.appendChild(btn);
+    var paint = function () {
+      var paused = !!ML.heroVideoPaused;
+      btn.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+      btn.innerHTML = paused ? SVG.play : SVG.pause;
+    };
+    var sync = function () { btn.hidden = !ML.heroVideo; paint(); };
+    on(btn, 'click', function () {
+      ML.heroVideoPaused = !ML.heroVideoPaused;
+      var v = ML.heroVideo;
+      if (v) { if (ML.heroVideoPaused) v.pause(); else { var p = v.play(); if (p && p.catch) p.catch(function () { /* the photo stays */ }); } }
+      paint();
+    });
+    on(d, 'ml:herovideo', sync);
+    sync();
+  }
+
   function heroFx() {
     if (!hero) return;
     // 3D tilt with a light reflection, desktop pointers only, never with reduced motion
@@ -877,6 +905,7 @@
   ML.guard('fx:reveal', reveal);
   ML.guard('fx:header', header);
   ML.guard('fx:hero', heroFx);
+  ML.guard('fx:hero-video', heroVideoButton);
   ML.guard('fx:ticker', ticker);
   ML.guard('fx:reviews', reviewsCarousel);
   ML.guard('fx:deals', deals);

@@ -140,18 +140,94 @@
   // Live: shown until the visitor confirms; not dismissable (no Escape, no overlay, no close button);
   // "Exit" leaves for google.com; the choice is kept in localStorage "medleaf-ui".
   var AGE_KEY = 'medleaf-ui';
+  var ageOkNow = false; // also true for this visit when storage is unavailable (private mode)
+  ML.ageOk = function () { if (ageOkNow) return true; var st = ML.store.get(AGE_KEY); return !!(st && st.state && st.state.ageVerified); };
   function ageGate() {
-    var st = ML.store.get(AGE_KEY);
-    if (st && st.state && st.state.ageVerified) return;
+    if (ML.ageOk()) return;
     var root = ML.tpl('ml-tpl-age-gate');
     if (!root) return;
     var yes = $('[data-ml-age-yes]', root), exit = $('[data-ml-age-exit]', root);
     var api = ML.modal(root, { dismissable: false, initial: yes, exitMs: 200 });
     on(yes, 'click', function () {
+      ageOkNow = true;
       ML.store.set(AGE_KEY, { state: { ageVerified: true, showAgeGate: false }, version: 0 });
       api.close('verified');
+      d.dispatchEvent(new CustomEvent('ml:age', { detail: { verified: true } }));
     });
     on(exit, 'click', function () { window.location.href = 'https://www.google.com'; });
+  }
+
+  // ---------------------------------------------------------------------------------------------- hero video
+  // Live (EnhancedHero, audit/live/chunks/13c8_kuu6i3zu.js): the background video exists in the browser only, never
+  // with reduced motion or while the age gate shows. An IntersectionObserver (rootMargin 50px) on the hero mounts it
+  // 300 ms after the hero is in view; it starts at opacity 0 and on canplay fades in (.8 s) while the photo's wrapper
+  // fades out (.7 s); loadeddata starts play(), and a refused play() or a load error leaves the photo.
+  // The markup is <template data-ml-hero-video> right after the photo (the build writes it from the live bundle).
+  // Here it also waits for the page's load event, so it never competes with the hero photo (the LCP) for bandwidth,
+  // and after the 300 ms for an idle moment (requestIdleCallback, at most 2 s), so its setup never delays a tap;
+  // reduced motion includes the accessibility widget's Stop Animations (ML.reduced), and either removes it again.
+  // Out of view it pauses (no decoding or compositing while the visitor is further down; nobody can see it) and plays
+  // again when the hero is back, unless the visitor paused it. A video that fails (a load error, or a play() the browser
+  // refuses) is removed (the photo stays) and not retried this visit. enhance.js adds the pause button.
+  function heroVideo() {
+    var tpl = $('template[data-ml-hero-video]');
+    if (!tpl || !tpl.content || !tpl.content.firstElementChild || !('IntersectionObserver' in window)) return;
+    var hero = tpl.closest('section'), photo = tpl.previousElementSibling;
+    if (!hero || !photo) return;
+    var vid = null, timer = 0, idle = 0, inView = false, dead = false, loaded = d.readyState === 'complete';
+    var showPhoto = function (yes) { photo.classList.toggle('opacity-100', yes); photo.classList.toggle('opacity-0', !yes); };
+    function schedule() {
+      timer = setTimeout(function () {
+        timer = 0;
+        if (window.requestIdleCallback) idle = requestIdleCallback(function () { idle = 0; mount(); }, { timeout: 2000 });
+        else mount();
+      }, 300);
+    }
+    function cancel() {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (idle) { cancelIdleCallback(idle); idle = 0; }
+    }
+    // a play() interrupted by pause() (AbortError) is not a failure; a refused one (e.g. power saving) is
+    function play(v) { var p = v.play(); if (p && p.catch) p.catch(function (e) { if (!(e && e.name === 'AbortError') && vid === v) { dead = true; unmount(); } }); }
+    function mount() {
+      if (vid || dead || ML.reduced() || !ML.ageOk()) return;
+      var v = vid = tpl.content.firstElementChild.cloneNode(true);
+      v.muted = true; v.defaultMuted = true;
+      if (ML.heroVideoPaused) { v.autoplay = false; v.removeAttribute('autoplay'); }
+      var fail = function () { if (vid !== v) return; dead = true; unmount(); };
+      // ML.heroVideo + 'ml:herovideo' announce the video once it shows (enhance.js shows its pause button then);
+      // a video paused earlier this visit loads nothing until Play, so it is announced at once
+      var shown = function () { if (ML.heroVideo === v) return; ML.heroVideo = v; d.dispatchEvent(new CustomEvent('ml:herovideo', { detail: { video: v } })); };
+      on(v, 'canplay', function () { if (vid !== v) return; showPhoto(false); v.style.opacity = '1'; shown(); });
+      on(v, 'loadeddata', function () { if (vid !== v || ML.heroVideoPaused || !inView) return; play(v); });
+      on(v, 'playing', function () { if (vid === v && !inView) v.pause(); }); // autoplay can start it after the hero left the view
+      on(v, 'error', fail, true); // a failing <source> fires 'error' on itself, caught here on the way down
+      tpl.parentNode.insertBefore(v, tpl.nextSibling);
+      if (ML.heroVideoPaused) shown();
+    }
+    function unmount() {
+      cancel();
+      if (!vid) return;
+      var v = vid;
+      vid = null;
+      if (ML.heroVideo === v) ML.heroVideo = null;
+      try { v.pause(); } catch (e) { /* never started */ }
+      while (v.firstChild) v.removeChild(v.firstChild);
+      try { v.load(); } catch (e) { /* aborts the download */ }
+      if (v.parentNode) v.parentNode.removeChild(v);
+      showPhoto(true);
+      d.dispatchEvent(new CustomEvent('ml:herovideo', { detail: { video: null } }));
+    }
+    function sync() {
+      if (ML.reduced() || !ML.ageOk()) { unmount(); return; }
+      if (!vid && !timer && !idle && !dead && inView && loaded) schedule();
+      if (!vid) return;
+      if (!inView) { if (!vid.paused) vid.pause(); } else if (vid.paused && !ML.heroVideoPaused && vid.readyState >= 2) play(vid);
+    }
+    new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; sync(); }, { rootMargin: '50px' }).observe(hero);
+    on(d, 'ml:rm', sync);
+    on(d, 'ml:age', sync);
+    if (!loaded) on(window, 'load', function () { loaded = true; sync(); });
   }
 
   // ---------------------------------------------------------------------------------------------- mobile menu
@@ -434,6 +510,7 @@
     ML.guard('sms-button', smsButton);
     ML.guard('hero-magnet', heroMagnet);
     ML.guard('age-gate', ageGate);
+    ML.guard('hero-video', heroVideo);
     html.classList.add('ml-site-ready');
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();

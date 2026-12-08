@@ -108,6 +108,19 @@ html.ml-rm .ml-glare { display: none; }
 html.ml-fx .ml-pill-link { overflow: visible; cursor: pointer; border-radius: 9999px; transition: transform .15s ease, box-shadow .25s ease, filter .25s ease; }
 @media (hover: hover) { html.ml-fx .ml-pill-link:hover { filter: brightness(1.15); box-shadow: 0 0 0 1px rgb(236 72 153 / .55), 0 0 20px rgb(236 72 153 / .35); } }
 html.ml-fx .ml-pill-link:active { transform: scale(.97); }
+/* the live background video's pause / play (WCAG 2.2.2): shown only while the video plays (site.js). Top right of
+   the hero, in line with the card's side margin (16 / 24 / 32 px): the bottom corners belong to the fixed
+   accessibility and text-us buttons, which a hero taller than the window would carry it under while scrolling.
+   Dark glass keeps the white icon >= 3:1 over the brightest frame */
+html.ml-fx .ml-vid-btn { position: absolute; top: .5rem; right: 1rem; z-index: 30; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 9999px; border: 1px solid rgb(255 255 255 / .22); background: rgb(3 7 18 / .6); color: #fff; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, transform .2s var(--ml-ease); }
+html.ml-fx .ml-vid-btn[hidden] { display: none; }
+@media (hover: hover) { html.ml-fx .ml-vid-btn:hover { background: rgb(3 7 18 / .82); border-color: rgb(168 252 24 / .6); } }
+html.ml-fx .ml-vid-btn:active { transform: scale(var(--ml-press)); }
+@media (min-width: 640px) { html.ml-fx .ml-vid-btn { top: 1.5rem; right: 1.5rem; } }
+@media (min-width: 1024px) { html.ml-fx .ml-vid-btn { right: 2rem; } }
+/* narrower than 340 px, and a short screen where the card fills the hero, the heading's "San Diego" reaches x 267: the
+   button moves into the 16 px gutter to clear it */
+@media (max-width: 339px) { html.ml-fx .ml-vid-btn { right: .25rem; } }
 
 /* ---------------------------------------------------------------------------- trust ticker */
 html.ml-fx .ml-ticker { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
