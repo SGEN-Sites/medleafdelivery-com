@@ -45,9 +45,16 @@ html.ml-js a[aria-label="Shop everyday cannabis deals"]::after { content: ""; po
   html.ml-js a[aria-label="Shop everyday cannabis deals"]:hover::after { transform: translateX(120%); transition: transform .8s var(--ml-ease); }
 }
 html.ml-js a[aria-label="Shop everyday cannabis deals"]:active { transform: scale(.97); }
+/* reduced motion (the OS setting, or the widget's Stop Animations: both set html.ml-rm): the CTA keeps its glow, but
+   does not grow, press in, sweep, or slide its arrow */
+html.ml-rm a[aria-label="Shop everyday cannabis deals"]:hover,
+html.ml-rm a[aria-label="Shop everyday cannabis deals"]:active,
+html.ml-rm a[aria-label="Shop everyday cannabis deals"]:hover svg { transform: none; }
+html.ml-rm a[aria-label="Shop everyday cannabis deals"]::after { content: none; }
 
-/* floating SMS button: springs in from the right after 50 px of scroll, bobs near the top, grows on hover */
-.ml-sms { translate: 0 calc(-1 * var(--ml-lift, 0px)); transition: translate .3s var(--ml-ease); }
+/* floating SMS button: springs in from the right after 50 px of scroll, bobs near the top, grows on hover. The
+   container never takes a tap, only the shown button does: hidden, its 56 px box would sit over what is under it */
+.ml-sms { translate: 0 calc(-1 * var(--ml-lift, 0px)); transition: translate .3s var(--ml-ease); pointer-events: none; }
 .ml-sms > a { opacity: 0; transform: translateX(100px) scale(0); pointer-events: none; transition: opacity .3s ease, transform .55s cubic-bezier(.34, 1.56, .64, 1), scale .2s ease, box-shadow .3s ease; }
 .ml-sms.ml-sms-in > a { opacity: 1; transform: none; pointer-events: auto; }
 .ml-sms.ml-sms-in.ml-sms-bob > a { animation: ml-bob 2s ease-in-out infinite; }
@@ -64,6 +71,150 @@ html.ml-rm [data-ml-portal] [data-state] { --tw-enter-translate-x: 0 !important;
 [data-ml-location] { cursor: pointer; background-image: none; }
 [data-ml-location]:invalid { color: rgb(255 255 255 / .4); }
 [data-ml-location] option { color: #111827; }
+
+/* ============================================================================ 1b. hero card: concept C · Live Bento */
+/* The operator's pick (concepts/hero/index.html, C). The build (heroBento) only adds structure: the card's content
+   container is .ml-bento, the h1 + paragraph sit in .ml-bento-head, the deal + CTA row in .ml-bento-deal, and an empty
+   placeholder (.ml-bento-cd) keeps the countdown chip's line. The live rating and orders pills ARE their tiles
+   (restyled in place; their wrappers are the grid items). Grid items: 1 head, 2 rating, 3 orders, 4 deal.
+   LAYOUT is scoped html.ml-js:not([data-fx="off"]): the head script sets ml-js before the first paint, so the grid is
+   there from the first frame and nothing moves when the deferred scripts run; with JavaScript off or ?fx=off the live
+   card renders unchanged. Colours are the live ones: yellow stars, the pink-300 -> blue-300 "Best Weed" gradient, lime
+   San Diego and CTA; glows pink-500, blue-500, lime. The tile glass is opaque enough that every word on it keeps
+   >= 4.5:1 even over a pure white backdrop (worst case, the light end of the tile gradient under the head tile's pink
+   tint: pink-300 / blue-300 at 5.0:1), so over any photo or video frame; one blur level (16 px), the card's own blur
+   and the pills' are off. */
+html.ml-js:not([data-fx="off"]) .container.z-20 > .max-w-2xl { max-width: 55rem; }
+html.ml-js:not([data-fx="off"]) .container.z-20 > .max-w-2xl > div { padding: 0; background: none; box-shadow: none; }
+html.ml-js:not([data-fx="off"]) .container.z-20 > .max-w-2xl > div > div { overflow: visible; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the card's decorative tint layer, by its own classes (the build checks it sits right before .ml-bento) */
+html.ml-js:not([data-fx="off"]) .container.z-20 > .max-w-2xl > div > div > div.pointer-events-none.absolute.inset-0:not(.ml-bento) { display: none; }
+html.ml-js:not([data-fx="off"]) .ml-bento { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-areas: "head rate" "head ord" "deal deal"; gap: 14px; }
+html.ml-js:not([data-fx="off"]) .ml-bento > * { position: relative; min-width: 0; margin: 0; border-radius: 24px; }
+/* the tile surfaces: head, rating pill, orders pill, deal */
+html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-head,
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div,
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div,
+html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-deal { border: 1px solid rgb(255 255 255 / .12); border-radius: 24px; background: linear-gradient(160deg, rgb(17 24 39 / .82), rgb(3 7 18 / .9)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 26px 50px -30px rgb(3 7 18 / .95); }
+/* head: the h1 and its paragraph (type from the concept; the gradient line keeps the live pink-300 -> blue-300, drawn
+   without the shadow that greys it on the live card) */
+html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-head { grid-area: head; display: flex; flex-direction: column; justify-content: center; padding: 34px 34px 32px; }
+html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-head::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgb(236 72 153 / .14), transparent 55%, rgb(59 130 246 / .12)); }
+html.ml-js:not([data-fx="off"]) .ml-bento-head > h1 { position: relative; margin: 0; font-size: clamp(2rem, 4vw, 3.625rem); font-weight: 700; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; text-shadow: none; filter: none; }
+html.ml-js:not([data-fx="off"]) .ml-bento-head > h1 > span { filter: none; }
+html.ml-js:not([data-fx="off"]) .ml-bento-head > h1 > span:first-child { width: fit-content; }
+html.ml-js:not([data-fx="off"]) .ml-bento-head > h1 > span:last-child { text-shadow: 0 2px 10px rgb(3 7 18 / .45); }
+html.ml-js:not([data-fx="off"]) .ml-bento-head > h1 > span > span { white-space: nowrap; filter: none; }
+html.ml-js:not([data-fx="off"]) .ml-bento-head > p { position: relative; max-width: 30em; margin: 18px 0 0; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; text-shadow: none; filter: none; }
+/* rating (2) and orders (3): the wrappers fill the grid cell, the pill fills the wrapper: icon + stars / live dot,
+   the big figure, the label */
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) { grid-area: rate; display: flex; align-items: stretch; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) { grid-area: ord; display: flex; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div { flex: 1 1 auto; margin: 0; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div,
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div { flex: 1 1 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; align-items: center; justify-items: start; gap: 10px 8px; padding: 22px 24px; overflow: visible; white-space: normal; filter: none; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div { grid-template-areas: "icon stars" "big big" "lbl lbl"; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div { grid-template-areas: "icon dot" "big big" "lbl lbl"; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :first-child,
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div > :first-child { grid-area: icon; width: 16px; height: 16px; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :first-child > img,
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div > :first-child > img { width: 16px; height: 16px; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(2) { grid-area: stars; position: relative; overflow: hidden; gap: 2px; padding: 2px; border-radius: 4px; }
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(2) > svg { width: 16px; height: 16px; }
+/* 4.9 and the orders count, start-aligned (site.js reserves the count's width while it counts up) */
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(3),
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) [data-ml-orders] { grid-area: big; justify-self: start; font-size: clamp(2.125rem, 3.4vw, 2.875rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+/* site.js sets the count's text-align:right inline (in the live pill it sits just before its label). Here it heads its
+   own line, so its digits start at the tile's edge however many there are (!important only beats that inline style) */
+html.ml-js:not([data-fx="off"]) .ml-bento [data-ml-orders] { text-align: left !important; }
+/* the labels wrap instead of truncating */
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(4),
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div > :nth-child(3) { grid-area: lbl; overflow: visible; white-space: normal; text-overflow: clip; font-size: .875rem; line-height: 1.35; }
+/* the orders tile's live dot (its ping is motion, below) */
+html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div::before { content: ""; grid-area: dot; justify-self: end; width: 9px; height: 9px; margin-right: 2px; border-radius: 9999px; background: var(--ml-lime); box-shadow: 0 0 10px rgb(168 252 24 / .7); }
+/* deal (4): gift badge + text | CTA; the countdown chip's line is reserved by its placeholder */
+html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-deal { grid-area: deal; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 20px 22px; border-color: rgb(168 252 24 / .38); }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal > div { min-width: 0; margin: 0; }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div > svg { width: 52px; height: 52px; margin: 0; padding: 12px; border-radius: 16px; border: 1px solid rgb(168 252 24 / .3); background: rgb(168 252 24 / .1); }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div > div > p:first-child { font-size: .9375rem; line-height: 1.42; }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div > div > p:nth-child(2) { margin-top: 4px; font-size: .8125rem; line-height: 1.4; }
+html.ml-js:not([data-fx="off"]) .ml-bento-cd { display: flex; height: 1.625rem; margin-top: 10px; }
+html.ml-js:not([data-fx="off"]) .ml-bento-cd .ml-chip { height: 1.625rem; gap: 7px; padding: 0 .6875rem 0 .5625rem; border-color: rgb(168 252 24 / .4); background: rgb(168 252 24 / .1); color: var(--ml-lime); line-height: 1; }
+html.ml-js:not([data-fx="off"]) .ml-bento-cd .ml-chip.is-soon { border-color: rgb(168 252 24 / .7); color: #fff; }
+html.ml-js:not([data-fx="off"]) .ml-bento-cd .ml-chip.is-ended { border-color: rgb(255 255 255 / .3); background: none; color: rgb(255 255 255 / .75); }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal a[aria-label="Shop everyday cannabis deals"] { height: auto; min-height: 56px; padding: 0 24px; border-radius: 14px; font-size: 1.03125rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal a[aria-label="Shop everyday cannabis deals"] > span { gap: 8px; font-size: inherit; line-height: inherit; }
+html.ml-js:not([data-fx="off"]) .ml-bento-deal a[aria-label="Shop everyday cannabis deals"] svg { width: 20px; height: 20px; }
+/* phones: head full width, rating + orders side by side, deal full width with the CTA under the text */
+@media (max-width: 767.98px) {
+  html.ml-js:not([data-fx="off"]) .ml-bento { gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head" "rate ord" "deal deal"; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > *,
+  html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-head,
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div,
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div,
+  html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-deal { border-radius: 20px; }
+  /* side by side the two tiles share a height: their rows start at the top (the first row fixed at the stars' 18 px),
+     so 4.9 and the orders count line up whichever label wraps */
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div,
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div { grid-template-rows: 18px auto auto; align-content: start; padding: 16px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-head { padding: 22px 20px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-head > h1 { font-size: clamp(1.75rem, 8.2vw, 2.25rem); }
+  html.ml-js:not([data-fx="off"]) .ml-bento-head > p { margin-top: 12px; font-size: .96875rem; line-height: 1.55; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(2) > svg { width: 14px; height: 14px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(3),
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) [data-ml-orders] { font-size: 2rem; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(4),
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div > :nth-child(3) { font-size: .78125rem; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-deal { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 12px; padding: 16px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div { align-items: start; gap: 14px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div > svg { width: 42px; height: 42px; padding: 9px; border-radius: 13px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-deal a[aria-label="Shop everyday cannabis deals"] { min-height: 52px; }
+}
+@media (max-width: 767.98px) and (max-height: 700px) {
+  html.ml-js:not([data-fx="off"]) .ml-bento { gap: 8px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div,
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) > div > div,
+  html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-deal { padding: 12px 14px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > .ml-bento-head { padding: 16px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-head > p { margin-top: 8px; font-size: .9375rem; line-height: 1.5; }
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(2) > div > :nth-child(3),
+  html.ml-js:not([data-fx="off"]) .ml-bento > :nth-child(3) [data-ml-orders] { font-size: 1.75rem; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-deal a[aria-label="Shop everyday cannabis deals"] { min-height: 48px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div { gap: 10px; }
+  html.ml-js:not([data-fx="off"]) .ml-bento-deal > :first-child > div > svg { width: 34px; height: 34px; padding: 7px; border-radius: 11px; }
+}
+/* the hero video's pause button sits at the hero's top right: 44 px tall, 8 px down (24 px from 640 px wide). Below
+   1024 px the card can reach that corner, so it keeps clear of the band; padding on both sides keeps the card centred
+   where the hero has room and grows the hero only where it has none */
+@media (max-width: 639.98px) { html.ml-js:not([data-fx="off"]) .container.z-20 { padding-block: 60px; } }
+@media (min-width: 640px) and (max-width: 1023.98px) { html.ml-js:not([data-fx="off"]) .container.z-20 { padding-block: 76px; } }
+/* MOTION (enhance.js ran, motion allowed): a tile lifts 4 px and its glow ring fades in on hover (pointer devices) and
+   on keyboard focus inside it; the stars shimmer and twinkle on the rating tile's hover; the live dot pings. Transform
+   and opacity only. Reduced motion and the widget's Stop Animations (both set html.ml-rm): none of it. */
+html.ml-fx:not(.ml-rm) .ml-bento > * { transition: transform .4s var(--ml-ease); }
+html.ml-fx:not(.ml-rm) .ml-bento > *::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s var(--ml-ease); box-shadow: 0 0 0 1px rgb(236 72 153 / .7), 0 0 34px -6px rgb(236 72 153 / .5), 0 0 48px -16px rgb(59 130 246 / .45); }
+html.ml-fx:not(.ml-rm) .ml-bento > .ml-bento-deal::after { box-shadow: 0 0 0 1px rgb(168 252 24 / .75), 0 0 36px -6px rgb(168 252 24 / .45); }
+html.ml-fx:not(.ml-rm) .ml-bento > :has(:focus-visible) { transform: translateY(-4px); }
+html.ml-fx:not(.ml-rm) .ml-bento > :has(:focus-visible)::after { opacity: 1; }
+html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(2) > div > :nth-child(2)::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: 0; width: 45%; pointer-events: none; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .95), transparent); mix-blend-mode: overlay; transform: translateX(-130%) skewX(-12deg); }
+html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(3) > div > div::after { content: ""; grid-area: dot; justify-self: end; width: 9px; height: 9px; margin-right: 2px; border-radius: 9999px; background: var(--ml-lime); opacity: .55; pointer-events: none; animation: ml-bento-ping 2s cubic-bezier(0, 0, .2, 1) infinite; }
+@media (hover: hover) {
+  html.ml-fx:not(.ml-rm) .ml-bento > :hover { transform: translateY(-4px); }
+  html.ml-fx:not(.ml-rm) .ml-bento > :hover::after { opacity: 1; }
+  html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(2):hover > div > :nth-child(2)::after { animation: ml-bento-shimmer .9s var(--ml-ease); }
+  html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(2):hover > div > :nth-child(2) > svg { animation: ml-bento-twinkle .8s var(--ml-ease); }
+  html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(2):hover > div > :nth-child(2) > svg:nth-child(2) { animation-delay: .06s; }
+  html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(2):hover > div > :nth-child(2) > svg:nth-child(3) { animation-delay: .12s; }
+  html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(2):hover > div > :nth-child(2) > svg:nth-child(4) { animation-delay: .18s; }
+  html.ml-fx:not(.ml-rm) .ml-bento > :nth-child(2):hover > div > :nth-child(2) > svg:nth-child(5) { animation-delay: .24s; }
+}
+@keyframes ml-bento-shimmer { to { transform: translateX(260%) skewX(-12deg); } }
+@keyframes ml-bento-twinkle { 35% { transform: translateY(-1px) scale(1.22); } }
+@keyframes ml-bento-ping { 75%, 100% { transform: scale(2.8); opacity: 0; } }
+/* the rating tile is the live pill enhance.js makes a link (role=link): in the bento the whole tile is its hit area and
+   its look is the tile's (no pill radius, glow or brightening); its press scale stops with reduced motion */
+html.ml-fx.ml-rm .ml-bento .ml-pill-link:active { transform: none; }
 
 /* ============================================================================ 2. enhancements (enhance.js) */
 /* visible focus everywhere (two-tone where the background is light) */

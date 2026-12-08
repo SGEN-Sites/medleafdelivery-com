@@ -1,8 +1,10 @@
 /*! enhance.js: MedLeaf Delivery, ENHANCE-ONLY layer.
  * Interaction, motion and responsiveness only. Every word, image, link and heading stays as the live page has
  * it; this file only adds small UI labels (Prev/Next, Read more, Copied ✓, day tabs, Close, the city search and
- * the deal countdown, the hero video's pause button) and behaviour. Styles: styles/overrides.css (all scoped under html.ml-fx, which this
- * file sets, so with JS off or ?fx=off the page is the untouched static copy). Needs site.js (window.ML). */
+ * the deal countdown, the hero video's pause button) and behaviour. Styles: styles/overrides.css. Motion is scoped
+ * under html.ml-fx, which this file sets; the hero bento's layout under html.ml-js, which the head script sets before
+ * the first paint (so it holds even if this file never runs). With JS off or ?fx=off the page is the untouched static
+ * copy. Needs site.js (window.ML). */
 (function () {
   'use strict';
   var d = document, html = d.documentElement, ML = window.ML;
@@ -132,9 +134,10 @@
 
   function heroFx() {
     if (!hero) return;
-    // 3D tilt with a light reflection, desktop pointers only, never with reduced motion
+    // 3D tilt with a light reflection, desktop pointers only, never with reduced motion. Not on the bento card (the
+    // build's .ml-bento): there each tile lifts on its own (overrides.css 1b).
     var card = $('.max-w-2xl > div', hero);
-    if (card && ML.finePointer()) {
+    if (card && ML.finePointer() && !$('.ml-bento', card)) {
       card.classList.add('ml-tilt');
       var glare = el('span', 'ml-ui ml-glare');
       glare.setAttribute('aria-hidden', 'true');
@@ -382,9 +385,10 @@
   }
 
   // ------------------------------------------------------------------------------------- deals
-  // Countdown chips (Pacific time) on Today's Deal and on the Everyday card; after the end they say
-  // "Deal ended" and the card stays. "View All Weekly Deals" opens the weekly panel the build put in the HTML
-  // (Mon-Sun tabs, today's tab selected, accessible tabs pattern) instead of leaving the page.
+  // Countdown chips (Pacific time) on Today's Deal and on the Everyday card, and the same Everyday countdown in the
+  // hero's deal tile; after the end they say "Deal ended" and the card stays. "View All Weekly Deals" opens the
+  // weekly panel the build put in the HTML (Mon-Sun tabs, today's tab selected, accessible tabs pattern) instead of
+  // leaving the page.
   var MONTHS = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
   function fmtLeft(ms) {
     if (ms <= 0) return 'Deal ended';
@@ -393,17 +397,23 @@
     if (h >= 1) return 'Ends in ' + h + 'h ' + (m % 60) + 'm';
     return 'Ends in ' + Math.max(1, m) + 'm';
   }
-  function chip(badge, endsAt) {
-    if (!badge || badge.parentNode.classList.contains('ml-chiprow')) return;
-    var row = el('div', 'ml-ui-wrap ml-chiprow');
-    badge.parentNode.insertBefore(row, badge);
-    row.appendChild(badge);
+  // `host`: an empty placeholder whose line is already reserved (the hero's .ml-bento-cd); the chip goes inside it.
+  // Without it the chip joins the badge in a new row.
+  function chip(badge, endsAt, host) {
+    if (host ? host.firstChild : (!badge || badge.parentNode.classList.contains('ml-chiprow'))) return;
+    var row = host;
+    if (!host) {
+      row = el('div', 'ml-ui-wrap ml-chiprow');
+      badge.parentNode.insertBefore(row, badge);
+      row.appendChild(badge);
+    }
     var c = el('span', 'ml-ui ml-chip');
     var dot = el('span', 'ml-chip-dot');
     dot.setAttribute('aria-hidden', 'true');
     var txt = el('span', 'ml-chip-text');
     c.appendChild(dot); c.appendChild(txt);
     row.appendChild(c);
+    if (host) host.hidden = false;
     var tick = function () {
       if (!d.contains(c)) { clearInterval(iv); return; }
       var ms = endsAt() - Date.now();
@@ -453,6 +463,9 @@
       var col = everyH2.parentElement, badge = col && $$('div', col).filter(function (n) { return /^[A-Z]{3}\s*\d/.test(n.textContent.trim()) && /rounded-full/.test(n.className); })[0];
       var ends = badge && (badge.closest('[data-deal-ends]') ? function () { return Date.parse(badge.closest('[data-deal-ends]').getAttribute('data-deal-ends')); } : everydayEnd(badge.textContent));
       if (badge && ends) chip(badge, ends);
+      // the hero's deal is this Everyday deal: same end, so both chips say the same thing
+      var heroCd = hero && $('.ml-bento-cd', hero);
+      if (heroCd && ends) chip(null, ends, heroCd);
       dealCardFx(everyH2.closest('[class*="p-[2px]"]'), $('a[aria-label="View storewide offer"]', sec));
     }
     weekly(sec);

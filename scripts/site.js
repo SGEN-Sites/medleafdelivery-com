@@ -191,7 +191,8 @@
     function play(v) { var p = v.play(); if (p && p.catch) p.catch(function (e) { if (!(e && e.name === 'AbortError') && vid === v) { dead = true; unmount(); } }); }
     function mount() {
       if (vid || dead || ML.reduced() || !ML.ageOk()) return;
-      var v = vid = tpl.content.firstElementChild.cloneNode(true);
+      // importNode, not cloneNode: WebKit never starts loading a video cloned inside the template's inert document
+      var v = vid = d.importNode(tpl.content.firstElementChild, true);
       v.muted = true; v.defaultMuted = true;
       if (ML.heroVideoPaused) { v.autoplay = false; v.removeAttribute('autoplay'); }
       var fail = function () { if (vid !== v) return; dead = true; unmount(); };
