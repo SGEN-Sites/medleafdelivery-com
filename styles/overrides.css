@@ -1,0 +1,361 @@
+/*! overrides.css: MedLeaf Delivery, ENHANCE-ONLY layer. Every new style lives here; the site's own sheet
+ * (styles/medleaf.css, its tokens untouched) loads first. Colours are only the site's own: navy/black
+ * (#0a0e14, gray-950), lime #a8fc18, pink-300/500, lavender (purple-300), blue-300/500, the green-800 its
+ * light sections use, and white. Motion animates transform and opacity.
+ * Scopes: html.ml-js = JS ran (site.js stand-ins for live behaviour); html.ml-fx = the enhancement layer ran
+ * (enhance.js; off with ?fx=off or when JS fails); html.ml-rm = prefers-reduced-motion. */
+
+:root {
+  --ml-lime: #a8fc18;
+  --ml-pink: #ec4899;
+  --ml-pink-300: #f9a8d4;
+  --ml-lav: #d8b4fe;
+  --ml-blue: #3b82f6;
+  --ml-blue-300: #93c5fd;
+  --ml-green: #166534;
+  --ml-navy: #0a0e14;
+  --ml-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ============================================================================ 0. always on */
+.ml-vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+html.ml-scroll-lock { overflow: hidden; }
+/* the header is `sticky top-0`, but the site's body{overflow-x:hidden} makes <body> a scroll container, so the header
+   scrolls away (on the live site too). clip still clips sideways overflow without making a scroll container. */
+@supports (overflow-x: clip) {
+  html body { overflow-x: clip; }
+  /* in-page jumps (the 4.9 pill, the menu's same-page links, #app) land below the now-sticky header (64 px / 80 px from 640) */
+  html { scroll-padding-top: 76px; }
+  @media (min-width: 640px) { html { scroll-padding-top: 92px; } }
+}
+.ml-ui[hidden], .ml-weekly[hidden], .ml-weekly [hidden], [data-ml-portal] [hidden] { display: none !important; }
+
+/* the strain cards flip on hover and on keyboard focus inside them, with or without JS (the live flips on
+   hover; this keeps the back face, its THC, text and Order Now, reachable when scripts do not run) */
+.perspective-1000 .preserve-3d { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) and (pointer: fine) { html:not(.ml-fx) .perspective-1000:hover .preserve-3d { transform: rotateY(180deg); } }
+html:not(.ml-fx) .perspective-1000:focus-within .preserve-3d { transform: rotateY(180deg); }
+
+/* ============================================================================ 1. live stand-ins (site.js) */
+/* hero CTA: the live hover (scale 1.05, lime glow, a light sweep) */
+html.ml-js a[aria-label="Shop everyday cannabis deals"] { position: relative; overflow: hidden; transition: transform .25s var(--ml-ease), box-shadow .25s ease; }
+html.ml-js a[aria-label="Shop everyday cannabis deals"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .38) 50%, transparent 70%); transform: translateX(-120%); }
+@media (hover: hover) {
+  html.ml-js a[aria-label="Shop everyday cannabis deals"]:hover { transform: scale(1.05); box-shadow: 0 0 30px rgb(168 252 24 / .6); }
+  html.ml-js a[aria-label="Shop everyday cannabis deals"]:hover::after { transform: translateX(120%); transition: transform .8s var(--ml-ease); }
+}
+html.ml-js a[aria-label="Shop everyday cannabis deals"]:active { transform: scale(.97); }
+
+/* floating SMS button: springs in from the right after 50 px of scroll, bobs near the top, grows on hover */
+.ml-sms { translate: 0 calc(-1 * var(--ml-lift, 0px)); transition: translate .3s var(--ml-ease); }
+.ml-sms > a { opacity: 0; transform: translateX(100px) scale(0); pointer-events: none; transition: opacity .3s ease, transform .55s cubic-bezier(.34, 1.56, .64, 1), scale .2s ease, box-shadow .3s ease; }
+.ml-sms.ml-sms-in > a { opacity: 1; transform: none; pointer-events: auto; }
+.ml-sms.ml-sms-in.ml-sms-bob > a { animation: ml-bob 2s ease-in-out infinite; }
+.ml-sms.ml-sms-aside > a { opacity: 0; transform: translateX(28px) scale(.9); pointer-events: none; }
+@media (hover: hover) { .ml-sms.ml-sms-in > a:hover { scale: 1.1; } }
+.ml-sms.ml-sms-in > a:active { scale: .95; }
+@keyframes ml-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+html.ml-rm .ml-sms, html.ml-rm .ml-sms > a { transition: opacity .2s linear !important; animation: none !important; }
+html.ml-rm .ml-sms > a { transform: none; }
+
+/* modals built from the live markup animate with the live classes; reduced motion keeps only the fade */
+html.ml-rm [data-ml-portal] [data-state] { --tw-enter-translate-x: 0 !important; --tw-enter-translate-y: 0 !important; --tw-exit-translate-x: 0 !important; --tw-exit-translate-y: 0 !important; --tw-enter-scale: 1 !important; --tw-exit-scale: 1 !important; animation-duration: .2s !important; }
+/* waitlist location: the live Radix select as a native select, same look */
+[data-ml-location] { cursor: pointer; background-image: none; }
+[data-ml-location]:invalid { color: rgb(255 255 255 / .4); }
+[data-ml-location] option { color: #111827; }
+
+/* ============================================================================ 2. enhancements (enhance.js) */
+/* visible focus everywhere (two-tone where the background is light) */
+html.ml-fx :focus-visible:not([data-accessibility-widget] *):not([data-accessibility-widget]) { outline: 2px solid var(--ml-lime); outline-offset: 2px; }
+html.ml-fx .ml-reviews :focus-visible, html.ml-fx section[aria-labelledby="cities-heading"] :focus-visible, html.ml-fx [data-ml-portal="mobile-menu"] :focus-visible, html.ml-fx [data-ml-portal="age-gate"] :focus-visible { outline-color: var(--ml-green); }
+
+/* touch screens: small links and buttons get an invisible 44 px hit area (enhance.js decides where it fits) */
+html.ml-fx .ml-hit-rel { position: relative; }
+html.ml-fx .ml-hit::after { content: ""; position: absolute; top: calc(-1 * var(--ml-ht, 0px)); bottom: calc(-1 * var(--ml-hb, 0px)); left: calc(-1 * var(--ml-hl, 0px)); right: calc(-1 * var(--ml-hr, 0px)); }
+
+/* press feedback and ripple (shared) */
+html.ml-fx .ml-ripple-host { position: relative; overflow: hidden; }
+html.ml-fx .ml-press { transition: transform .15s ease, box-shadow .25s ease, filter .25s ease; }
+html.ml-fx .ml-press:active { transform: scale(var(--ml-press, .96)); }
+.ml-ripple { position: absolute; border-radius: 9999px; pointer-events: none; background: radial-gradient(circle, rgb(255 255 255 / .5) 0%, rgb(255 255 255 / 0) 62%); transform: scale(0); animation: ml-ripple .6s var(--ml-ease) forwards; }
+.ml-ripple-lime { background: radial-gradient(circle, rgb(168 252 24 / .38) 0%, rgb(168 252 24 / 0) 62%); }
+@keyframes ml-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* site-wide scroll reveal: from opacity .4 and 16 px, never from invisible; 380 ms; plain fade when reduced */
+html.ml-fx .ml-rv { opacity: .4; transform: translate3d(0, 16px, 0); transition: opacity .38s var(--ml-ease), transform .38s var(--ml-ease); }
+html.ml-fx .ml-rv[data-ml-reveal="side"] { transform: translate3d(16px, 0, 0); }
+html.ml-fx .ml-rv[data-ml-reveal="scale"] { transform: scale(.97); }
+html.ml-fx .ml-rv[data-ml-reveal="fade"] { transform: none; }
+html.ml-fx .ml-rv.ml-in { opacity: 1; transform: none; }
+html.ml-fx.ml-rm .ml-rv { transform: none !important; transition: opacity .38s linear !important; }
+@media print { html.ml-fx .ml-rv { opacity: 1 !important; transform: none !important; } }
+
+/* ---------------------------------------------------------------------------- header */
+html.ml-fx body > header { transition: box-shadow .3s ease, background-color .3s ease; }
+html.ml-fx body > header.ml-header-solid { background-color: rgb(0 0 0 / .9); -webkit-backdrop-filter: saturate(140%) blur(12px); backdrop-filter: saturate(140%) blur(12px); box-shadow: 0 12px 30px -14px rgb(0 0 0 / .75); }
+html.ml-fx body > header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: 0; transition: opacity .3s ease; background: linear-gradient(90deg, transparent, rgb(236 72 153 / .5), rgb(216 180 254 / .5), rgb(59 130 246 / .5), transparent); }
+html.ml-fx body > header.ml-header-solid::after { opacity: 1; }
+html.ml-fx a.ml-order { transition: box-shadow .25s ease, transform .15s ease, filter .25s ease; }
+@media (hover: hover) { html.ml-fx a.ml-order:hover { box-shadow: 0 0 0 1px rgb(168 252 24 / .4), 0 0 24px rgb(168 252 24 / .55); filter: brightness(1.04); } }
+
+/* ---------------------------------------------------------------------------- hero */
+html.ml-fx .ml-tilt { transform-style: preserve-3d; will-change: transform; }
+html.ml-fx .ml-glare { position: absolute; inset: 0; z-index: 30; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s ease; background: radial-gradient(440px circle at var(--ml-gx, 50%) var(--ml-gy, 50%), rgb(255 255 255 / .16), transparent 58%); }
+html.ml-fx .ml-tilt.ml-tilting .ml-glare { opacity: 1; }
+html.ml-rm .ml-tilt { transform: none !important; }
+html.ml-rm .ml-glare { display: none; }
+html.ml-fx .ml-pill-link { overflow: visible; cursor: pointer; border-radius: 9999px; transition: transform .15s ease, box-shadow .25s ease, filter .25s ease; }
+@media (hover: hover) { html.ml-fx .ml-pill-link:hover { filter: brightness(1.15); box-shadow: 0 0 0 1px rgb(236 72 153 / .55), 0 0 20px rgb(236 72 153 / .35); } }
+html.ml-fx .ml-pill-link:active { transform: scale(.97); }
+
+/* ---------------------------------------------------------------------------- trust ticker */
+html.ml-fx .ml-ticker { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+html.ml-fx .ml-ticker.ml-dragging { cursor: grabbing; }
+html.ml-fx .ml-ticker:focus-visible { outline-offset: -3px; }
+html.ml-fx .ml-ticker-js { animation: none !important; will-change: transform; }
+html.ml-fx .ml-ticker-static { cursor: default; }
+html.ml-fx .ml-ticker-static .animate-marquee { animation: none !important; transform: none !important; width: 100%; flex-wrap: wrap; justify-content: center; column-gap: 1.75rem; row-gap: .5rem; padding: .75rem 1rem; }
+html.ml-fx .ml-ticker-static .ml-dup { display: none; }
+
+/* ---------------------------------------------------------------------------- Google reviews */
+html.ml-fx .ml-snap { scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; touch-action: pan-x pan-y !important; overscroll-behavior-x: contain; }
+html.ml-fx .ml-snap > * { scroll-snap-align: start; }
+html.ml-fx .ml-snap.ml-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
+html.ml-fx .ml-snap:focus-visible { outline-offset: 4px; border-radius: .5rem; }
+html.ml-fx .ml-carousel-host { position: relative; }
+.ml-car-btn { display: none; }
+@media (min-width: 768px) {
+  html.ml-fx .ml-car-btn { position: absolute; top: 50%; z-index: 5; display: flex; width: 44px; height: 44px; margin-top: -22px; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid rgb(236 72 153 / .4); background: #fff; color: #111827; cursor: pointer; box-shadow: 0 8px 22px -8px rgb(15 23 42 / .4); transition: transform .2s var(--ml-ease), box-shadow .25s ease, opacity .25s ease; }
+  html.ml-fx .ml-car-prev { left: .5rem; }
+  html.ml-fx .ml-car-next { right: .5rem; }
+  html.ml-fx .ml-car-btn:hover { transform: scale(1.07); box-shadow: 0 0 0 4px rgb(236 72 153 / .14), 0 10px 26px -8px rgb(15 23 42 / .45); }
+  html.ml-fx .ml-car-btn:active { transform: scale(.93); }
+  html.ml-fx .ml-car-btn:disabled { opacity: 0; pointer-events: none; }
+}
+html.ml-fx .ml-car-count { position: absolute; top: .4rem; right: 1rem; z-index: 2; margin: 0; padding: .1rem .6rem; border-radius: 9999px; border: 1px solid rgb(236 72 153 / .4); background: #fff; color: #374151; font-size: .75rem; line-height: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { html.ml-fx .ml-car-count { top: .8rem; } }
+html.ml-fx .ml-more { position: relative; align-self: flex-start; margin: -.5rem 0 .75rem; padding: 0; border: 0; background: none; color: var(--ml-green); font-size: .8125rem; line-height: 1.25rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgb(22 101 52 / .35); text-underline-offset: 3px; transition: text-decoration-color .2s ease; }
+html.ml-fx .ml-more::after { content: ""; position: absolute; inset: -12px -10px; }
+html.ml-fx .ml-more:hover { text-decoration-color: currentColor; }
+html.ml-fx p.ml-open-text { -webkit-line-clamp: unset; display: block; overflow: visible; }
+
+/* ---------------------------------------------------------------------------- deals */
+html.ml-fx .ml-chiprow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .625rem; }
+html.ml-fx .ml-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem; border-radius: 9999px; border: 1px solid rgb(236 72 153 / .6); background: rgb(3 7 18 / .6); color: var(--ml-pink-300); font-size: .75rem; line-height: 1rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.ml-fx .ml-chip-dot { width: .4rem; height: .4rem; border-radius: 9999px; background: var(--ml-lime); box-shadow: 0 0 8px rgb(168 252 24 / .85); animation: ml-pulse 2s ease-in-out infinite; }
+html.ml-fx .ml-chip.is-soon { border-color: rgb(168 252 24 / .7); color: #fff; }
+html.ml-fx .ml-chip.is-ended { border-color: rgb(255 255 255 / .3); color: rgb(255 255 255 / .75); }
+html.ml-fx .ml-chip.is-ended .ml-chip-dot { background: rgb(255 255 255 / .5); box-shadow: none; animation: none; }
+@keyframes ml-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.75); } }
+html.ml-rm .ml-chip-dot { animation: none !important; }
+/* deal cards: the banner grows ~3% and a light sweeps round the gradient border while hovered */
+html.ml-fx .ml-deal-card { transition: box-shadow .4s ease; }
+html.ml-fx .ml-sweep { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; margin: -80% 0 0 -80%; pointer-events: none; opacity: 0; transition: opacity .35s ease; background: conic-gradient(from 0deg, transparent 0deg 300deg, rgb(255 255 255 / .85) 335deg, transparent 360deg); }
+html.ml-fx .ml-deal-banner-box { transition: transform .45s var(--ml-ease); }
+@media (hover: hover) {
+  html.ml-fx .ml-deal-card:hover { box-shadow: 0 0 44px -10px rgb(236 72 153 / .5), 0 0 44px -10px rgb(59 130 246 / .4); }
+  html.ml-fx .ml-deal-card:hover .ml-sweep { opacity: 1; animation: ml-spin 2.6s linear infinite; }
+  html.ml-fx .ml-deal-card:hover .ml-deal-banner-box { transform: scale(1.03); }
+}
+@keyframes ml-spin { to { transform: rotate(1turn); } }
+html.ml-rm .ml-sweep { animation: none !important; }
+/* the weekly panel ("View All Weekly Deals"): the site's deal data, tabs Mon-Sun */
+html.ml-fx .ml-weekly { margin: 1.25rem auto 0; max-width: 64rem; opacity: 0; transform: translateY(-10px); transition: opacity .22s ease, transform .28s var(--ml-ease); }
+html.ml-fx .ml-weekly.ml-open { opacity: 1; transform: none; }
+html.ml-rm .ml-weekly { transform: none !important; transition: opacity .2s linear !important; }
+html.ml-fx .ml-weekly-inner { position: relative; padding: 1px; border-radius: 1.5rem; background: linear-gradient(120deg, rgb(236 72 153 / .7), rgb(216 180 254 / .5), rgb(59 130 246 / .7)); }
+html.ml-fx .ml-weekly-inner > * { position: relative; }
+html.ml-fx .ml-wk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1rem .5rem; border-radius: 1.45rem 1.45rem 0 0; background: #0b0f17; }
+html.ml-fx .ml-wk-tabs { display: flex; gap: .375rem; overflow-x: auto; scrollbar-width: none; padding: .25rem; margin: -.25rem; }
+html.ml-fx .ml-wk-tabs::-webkit-scrollbar { display: none; }
+html.ml-fx .ml-wk-tab { position: relative; flex: none; min-width: 44px; min-height: 44px; padding: .5rem .85rem; border-radius: 9999px; border: 1px solid rgb(236 72 153 / .45); background: transparent; color: rgb(255 255 255 / .85); font-size: .875rem; font-weight: 600; cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
+@media (hover: hover) { html.ml-fx .ml-wk-tab:hover { border-color: rgb(236 72 153 / .9); color: #fff; } }
+html.ml-fx .ml-wk-tab:active { transform: scale(.96); }
+html.ml-fx .ml-wk-tab[aria-selected="true"] { border-color: var(--ml-lime); background: var(--ml-lime); color: #111827; box-shadow: 0 0 16px rgb(168 252 24 / .35); }
+html.ml-fx .ml-wk-today::after { content: ""; position: absolute; top: 5px; right: 7px; width: 6px; height: 6px; border-radius: 9999px; background: var(--ml-lime); box-shadow: 0 0 6px rgb(168 252 24 / .9); }
+html.ml-fx .ml-wk-tab[aria-selected="true"].ml-wk-today::after { background: #111827; box-shadow: none; }
+html.ml-fx .ml-wk-tab-short { display: none; }
+@media (max-width: 639px) {
+  html.ml-fx .ml-wk-tab-short { display: inline; }
+  html.ml-fx .ml-wk-tab-full { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+html.ml-fx .ml-wk-close { min-height: 44px; padding: .5rem 1rem; border-radius: 9999px; border: 1px solid rgb(255 255 255 / .25); background: transparent; color: #fff; font-size: .875rem; font-weight: 600; cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+@media (hover: hover) { html.ml-fx .ml-wk-close:hover { border-color: rgb(255 255 255 / .6); background: rgb(255 255 255 / .06); } }
+html.ml-fx .ml-wk-panel { display: grid; gap: 1rem; padding: .75rem 1rem 1.25rem; border-radius: 0 0 1.45rem 1.45rem; background: #0b0f17; color: #fff; outline-offset: -4px; }
+@media (min-width: 768px) { html.ml-fx .ml-wk-panel { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 1.5rem; padding: 1rem 1.5rem 1.5rem; } }
+html.ml-fx .ml-wk-panel picture, html.ml-fx .ml-wk-panel img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+html.ml-fx .ml-wk-panel picture { aspect-ratio: 3 / 1; overflow: hidden; }
+html.ml-fx .ml-wk-panel img { height: 100%; object-fit: contain; }
+html.ml-fx .ml-wk-title { margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; }
+html.ml-fx .ml-wk-discount { background: linear-gradient(90deg, var(--ml-pink-300), var(--ml-lav), var(--ml-blue-300)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.ml-fx .ml-wk-day { display: block; color: #fff; }
+html.ml-fx .ml-wk-desc { margin: .5rem 0 1rem; color: rgb(255 255 255 / .85); font-size: .9375rem; line-height: 1.6; }
+html.ml-fx .ml-wk-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .75rem 1.5rem; border-radius: .75rem; background: var(--ml-lime); color: #111827; font-weight: 700; box-shadow: 0 10px 24px -10px rgb(168 252 24 / .6); transition: transform .2s var(--ml-ease), box-shadow .25s ease; }
+@media (hover: hover) { html.ml-fx .ml-wk-cta:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 0 26px rgb(168 252 24 / .55); } }
+html.ml-fx .ml-wk-cta:active { transform: scale(.97); }
+
+/* ---------------------------------------------------------------------------- shop by category */
+html.ml-fx .ml-cat > div { transition: transform .3s ease-out; }
+html.ml-fx .ml-cat .ml-cat-photo { transition: transform .7s var(--ml-ease); }
+html.ml-fx .ml-cat .ml-cat-text { position: relative; transition: transform .35s var(--ml-ease); }
+/* the label crosses the product photo on phones: a dark backing (the chips' gray-950) keeps lime on it at >= 7:1 even
+   over a white pixel (bare, it measured 4.41:1 over Flower's photo at 390); the glyphs stay aligned with the name above */
+html.ml-fx .ml-cat-label { position: absolute; left: -.5rem; top: 100%; margin-top: .3rem; padding: 0 .5rem; border-radius: 9999px; background: rgb(3 7 18 / .78); color: var(--ml-lime); font-size: .8125rem; line-height: 1.25rem; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 10px rgb(0 0 0 / .65); opacity: 0; transform: translateY(.6rem); transition: opacity .28s ease, transform .35s var(--ml-ease); }
+html.ml-fx .ml-spot { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .3s ease; background: radial-gradient(280px circle at var(--ml-sx, 50%) var(--ml-sy, 50%), rgb(255 255 255 / .15), transparent 60%); }
+html.ml-fx .ml-shimmer { position: absolute; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transform: translateX(-100%); background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .24) 50%, transparent 65%); }
+html.ml-fx .ml-cat .ml-ripple { z-index: 26; }
+html.ml-fx .ml-cat.ml-loading .ml-shimmer { opacity: 1; animation: ml-shimmer .9s linear infinite; }
+@keyframes ml-shimmer { to { transform: translateX(100%); } }
+html.ml-fx .ml-cat:focus-visible { outline-offset: 4px; border-radius: 1rem; }
+@media (hover: hover) {
+  html.ml-fx .ml-cat:hover .ml-cat-photo { transform: scale(1.08); }
+  html.ml-fx .ml-cat:hover .ml-cat-text { transform: translateY(-1.5rem); }
+  html.ml-fx .ml-cat:hover .ml-cat-label { opacity: 1; transform: none; }
+  html.ml-fx .ml-cat:hover .ml-spot { opacity: 1; }
+}
+html.ml-fx .ml-cat:focus-visible .ml-cat-photo { transform: scale(1.08); }
+html.ml-fx .ml-cat:focus-visible .ml-cat-text { transform: translateY(-1.5rem); }
+html.ml-fx .ml-cat:focus-visible .ml-cat-label { opacity: 1; transform: none; }
+html.ml-rm .ml-cat > div { transform: none !important; }
+html.ml-rm .ml-shimmer { display: none; }
+
+/* ---------------------------------------------------------------------------- shop by strain */
+html.ml-fx .ml-flip { cursor: pointer; border-radius: 1rem; }
+html.ml-fx .ml-flip:focus-visible { outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { html.ml-fx .ml-flip:hover .preserve-3d { transform: rotateY(180deg); } }
+html.ml-fx .ml-flip.ml-flipped .preserve-3d, html.ml-fx .ml-flip:focus-within:not(:focus) .preserve-3d { transform: rotateY(180deg); }
+/* reduced motion: the faces cross-fade instead of turning */
+html.ml-fx.ml-rm .ml-flip .preserve-3d { transform: none !important; transition: none !important; }
+html.ml-fx.ml-rm .ml-flip .backface-hidden:last-child { transform: none !important; opacity: 0; pointer-events: none; transition: opacity .25s linear !important; }
+html.ml-fx.ml-rm .ml-flip.ml-flipped .backface-hidden:last-child, html.ml-fx.ml-rm .ml-flip:focus-within:not(:focus) .backface-hidden:last-child { opacity: 1; pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) { html.ml-fx.ml-rm .ml-flip:hover .backface-hidden:last-child { opacity: 1; pointer-events: auto; } }
+/* phones: a snap swipe row */
+@media (max-width: 639px) {
+  html.ml-fx .ml-strain-row { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; margin-inline: -1rem; padding: .35rem 1rem .75rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+  html.ml-fx .ml-strain-row::-webkit-scrollbar { display: none; }
+  html.ml-fx .ml-strain-row > * { flex: 0 0 84%; scroll-snap-align: start; }
+}
+
+/* ---------------------------------------------------------------------------- premium brands */
+html.ml-fx .ml-brands a > div { transition: transform .3s var(--ml-ease), box-shadow .3s ease, border-color .3s ease; }
+@media (hover: hover) {
+  html.ml-fx .ml-brands a img { filter: grayscale(1) brightness(.9); transition: filter .35s ease; }
+  html.ml-fx .ml-brands a:hover img { filter: none; }
+  html.ml-fx .ml-brands a:hover > div { transform: translateY(-4px); border-color: rgb(168 252 24 / .55); box-shadow: 0 14px 30px -12px rgb(168 252 24 / .4); }
+}
+html.ml-fx .ml-brands a:focus-visible img { filter: none; }
+html.ml-fx .ml-brands a:focus-visible { outline: none; }
+html.ml-fx .ml-brands a:focus-visible > div { transform: translateY(-4px); border-color: var(--ml-lime); box-shadow: 0 0 0 2px var(--ml-lime), 0 14px 30px -12px rgb(168 252 24 / .4); }
+html.ml-rm .ml-brands a > div { transform: none !important; }
+
+/* ---------------------------------------------------------------------------- how it works */
+html.ml-fx .ml-how .ml-step { cursor: pointer; border-radius: 1rem; }
+html.ml-fx .ml-how .ml-step:focus-visible { outline-offset: 6px; }
+html.ml-fx .ml-how .ml-step > div:first-child { transition: transform .35s var(--ml-ease), box-shadow .35s ease; border-radius: 9999px; }
+html.ml-fx .ml-how .ml-step > div:first-child > span:first-child { transition: opacity .35s ease; }
+html.ml-fx .ml-how .ml-step-current > div:first-child { box-shadow: 0 0 0 4px rgb(168 252 24 / .16), 0 0 28px rgb(168 252 24 / .55); }
+html.ml-fx .ml-how .ml-step article { transition: transform .3s var(--ml-ease); }
+@media (hover: hover) { html.ml-fx .ml-how .ml-step:hover article { transform: translateY(-3px); } }
+html.ml-fx .ml-how.ml-how-pinned [style*="scaleX("], html.ml-fx .ml-how.ml-how-pinned [style*="scaleY("], html.ml-fx .ml-how.ml-how-pinned .will-change-transform { transition: transform .45s var(--ml-ease); }
+html.ml-rm .ml-how .ml-step article { transform: none !important; }
+
+/* ---------------------------------------------------------------------------- app */
+html.ml-fx .ml-copy { position: relative; cursor: pointer; transition: border-color .2s ease, box-shadow .25s ease, transform .15s ease; }
+html.ml-fx .ml-copy::before { content: ""; position: absolute; inset: -6px; }
+@media (hover: hover) { html.ml-fx .ml-copy:hover { border-color: rgb(168 252 24 / .65); box-shadow: 0 0 16px rgb(168 252 24 / .25); } }
+html.ml-fx .ml-copy:active { transform: scale(.97); }
+html.ml-fx .ml-copy.is-copied { border-color: var(--ml-lime); box-shadow: 0 0 0 1px var(--ml-lime), 0 0 18px rgb(168 252 24 / .35); }
+html.ml-fx .ml-copied { position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 3; padding: .25rem .65rem; border-radius: 9999px; background: var(--ml-lime); color: #0a0e14; font-size: .75rem; line-height: 1rem; font-weight: 700; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, 6px) scale(.9); transition: opacity .2s ease, transform .32s cubic-bezier(.34, 1.56, .64, 1); }
+html.ml-fx .ml-copy.is-copied .ml-copied { opacity: 1; transform: translate(-50%, 0) scale(1); }
+html.ml-rm .ml-copied { transform: translate(-50%, 0) !important; }
+@media (max-width: 1023px) { html.ml-fx .ml-other-platform { display: none !important; } }
+
+/* ---------------------------------------------------------------------------- cities */
+html.ml-fx .ml-city-search { max-width: 28rem; margin: -1rem auto 2rem; padding: 0 1rem; }
+html.ml-fx .ml-city-field { position: relative; display: flex; align-items: center; }
+html.ml-fx .ml-city-field svg { position: absolute; left: .95rem; color: #4b5563; pointer-events: none; }
+html.ml-fx .ml-city-field input { width: 100%; min-height: 48px; padding: .75rem 1rem .75rem 2.7rem; border-radius: 9999px; border: 1px solid #d1d5db; background: #fff; color: #111827; font: inherit; font-size: 1rem; line-height: 1.5rem; box-shadow: 0 1px 2px rgb(0 0 0 / .05); -webkit-appearance: none; appearance: none; transition: border-color .2s ease, box-shadow .2s ease; }
+html.ml-fx .ml-city-field input::placeholder { color: #6b7280; }
+html.ml-fx .ml-city-field input:focus { outline: none; border-color: var(--ml-green); box-shadow: 0 0 0 3px rgb(168 252 24 / .6); }
+html.ml-fx .ml-city-status { min-height: 1.5rem; margin-top: .6rem; text-align: center; color: #374151; font-size: .875rem; line-height: 1.5rem; font-weight: 600; }
+html.ml-fx .ml-city-status.is-yes { color: var(--ml-green); }
+html.ml-fx .ml-city-join { min-height: 44px; padding: .5rem 1.1rem; border-radius: 9999px; border: 1px solid var(--ml-green); background: #fff; color: var(--ml-green); font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer; transition: background-color .2s ease, color .2s ease, transform .15s ease; }
+@media (hover: hover) { html.ml-fx .ml-city-join:hover { background: var(--ml-green); color: #fff; } }
+html.ml-fx .ml-city-join:active { transform: scale(.97); }
+html.ml-fx .ml-city { transition: transform .2s var(--ml-ease), box-shadow .25s ease, border-color .25s ease; }
+@media (hover: hover) { html.ml-fx .ml-city:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -14px rgb(15 23 42 / .4); } }
+html.ml-fx .ml-city:active { transform: scale(.99); }
+html.ml-fx .ml-city-out { display: none !important; }
+html.ml-fx .ml-city-hit { border-color: var(--ml-lime) !important; box-shadow: 0 0 0 2px rgb(168 252 24 / .7), 0 10px 24px -10px rgb(22 101 52 / .35); }
+html.ml-rm .ml-city { transform: none !important; }
+
+/* ---------------------------------------------------------------------------- stay in the loop */
+html.ml-fx .ml-contact { --ml-press: .985; transition: transform .2s var(--ml-ease), box-shadow .25s ease, border-color .25s ease; }
+@media (hover: hover) { html.ml-fx .ml-contact:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgb(168 252 24 / .4), 0 12px 26px -14px rgb(168 252 24 / .5); } }
+html.ml-fx .ml-contact:active { transform: scale(.985); }
+html.ml-rm .ml-contact { transform: none !important; }
+
+/* ============================================================================ 3. the accessibility widget's "Stop Animations" */
+/* site.js treats it as reduced motion (html.ml-rm) and adds html.ml-still: the plain fades kept for the OS setting
+   go too. Same specificity as the ml-rm rules above, so these, coming later, win. */
+html.ml-fx.ml-still .ml-rv { opacity: 1 !important; transition: none !important; }
+html.ml-still .ml-sms, html.ml-still .ml-sms > a { transition: none !important; }
+html.ml-fx.ml-still .ml-flip .backface-hidden:last-child { transition: none !important; }
+html.ml-still .ml-weekly { transition: none !important; }
+/* the widget sets transform: none on everything, which un-centres the dialogs the site centres with a translate */
+html.ml-still [data-ml-dialog].fixed { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; margin: auto !important; height: fit-content; width: calc(100% - 2rem); }
+
+/* ============================================================================ 4. the accessibility widget's own utilities */
+/* The live markup names these classes, but the live stylesheet never compiled them, so on the live site:
+   - the open panel draws UNDER the hero and most of its tools cannot be clicked;
+   - the statement's Close is white text on white;
+   - the reading guide is an invisible band;
+   - an active tool looks the same as an inactive one.
+   Restored exactly as named, only inside the widget's own roots. :where() keeps Tailwind's own specificity.
+   Colours: Tailwind v3, the sheet's own values where the sheet uses them (blue-500/600/700/900, gray-50/100,
+   red-500, yellow-400); blue-50, blue-800, gray-300, gray-400, red-50 and red-600 are the stock v3 values. */
+.z-\[2147483647\][data-accessibility-widget] { z-index: 2147483647; }
+body > .z-\[2147483640\].border-yellow-400 { z-index: 2147483640; border-top-width: 2px; border-bottom-width: 2px; border-color: #facc15; background-color: rgb(0 0 0 / .2); }
+[data-ml-portal="a11y-statement"].z-\[10000\] { z-index: 10000; }
+[data-ml-portal="a11y-statement"].bg-black\/50 { background-color: rgb(0 0 0 / .5); }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .w-\[280px\] { width: 280px; }
+@media (min-width: 640px) { :where([data-accessibility-widget]) .sm\:w-\[300px\] { width: 300px; } }
+:where([data-accessibility-widget]) .max-h-\[85vh\] { max-height: 85vh; }
+:where([data-accessibility-widget]) .min-h-\[70px\] { min-height: 70px; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .p-0\.5 { padding: .125rem; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .p-1\.5 { padding: .375rem; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .pt-0\.5 { padding-top: .125rem; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .px-1 { padding-left: .25rem; padding-right: .25rem; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .self-start { align-self: flex-start; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .border-t-4 { border-top-width: 4px; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .border-blue-600 { border-color: #2563eb; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .border-blue-500 { border-color: #3b82f6; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .bg-blue-600 { background-color: #2563eb; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .bg-blue-50 { background-color: #eff6ff; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .text-blue-600 { color: #2563eb; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .text-blue-700 { color: #1d4ed8; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .text-blue-900 { color: #1e3a8a; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .text-gray-400 { color: #9ca3af; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .text-red-600 { color: #dc2626; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .marker\:text-blue-500 ::marker,
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .marker\:text-blue-500::marker { color: #3b82f6; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .shadow-inner { --tw-shadow: inset 0 2px 4px 0 rgb(0 0 0 / .05); --tw-shadow-colored: inset 0 2px 4px 0 var(--tw-shadow-color); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow); }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .ring-white { --tw-ring-color: #fff; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .ring-blue-500 { --tw-ring-color: #3b82f6; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .ring-red-500 { --tw-ring-color: #ef4444; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .focus\:ring-1:focus { --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color); --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color); box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000); }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .focus\:ring-blue-500:focus { --tw-ring-color: #3b82f6; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:bg-black\/20:hover { background-color: rgb(0 0 0 / .2); }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:bg-white\/10:hover { background-color: rgb(255 255 255 / .1); }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:border-gray-300:hover { border-color: #d1d5db; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:bg-gray-50:hover { background-color: #f9fafb; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:bg-gray-100:hover { background-color: #f3f4f6; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:bg-red-50:hover { background-color: #fef2f2; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:text-blue-800:hover { color: #1e40af; }
+:where([data-accessibility-widget], [data-ml-portal="a11y-statement"]) .hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+:where([data-accessibility-widget]) .hover\:shadow-xl:hover { --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow); }
+:where([data-accessibility-widget]) .group:hover .group-hover\:block { display: block; }
+:where([data-accessibility-widget]) .animate-in { animation-name: enter; animation-duration: .15s; --tw-enter-opacity: initial; --tw-enter-scale: initial; --tw-enter-rotate: initial; --tw-enter-translate-x: initial; --tw-enter-translate-y: initial; }
+:where([data-accessibility-widget]) .fade-in { --tw-enter-opacity: 0; }
+:where([data-accessibility-widget]) .zoom-in-95 { --tw-enter-scale: .95; }
